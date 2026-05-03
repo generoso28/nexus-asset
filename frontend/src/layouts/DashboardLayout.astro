@@ -1,0 +1,117 @@
+---
+import Layout from './Layout.astro';
+
+export interface Props {
+  title: string;
+  activeMenu?: 'dashboard' | 'ativos' | 'manutencoes' | 'documentos' | 'ia' | 'relatorios';
+}
+
+const { title, activeMenu = 'dashboard' } = Astro.props;
+---
+
+<Layout title={title}>
+  <div class="flex h-screen overflow-hidden">
+    <!-- ===================== SIDEBAR ===================== -->
+    <aside id="sidebar" class="hidden md:flex w-60 flex-shrink-0 flex-col border-r" style="background-color: var(--color-nx-surface); border-color: var(--color-nx-border);">
+      <!-- Logo -->
+      <div class="px-5 pt-6 pb-4">
+        <a href="/" class="flex items-center gap-2 group">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm font-bold" style="background-color: var(--color-nx-accent);">N</div>
+          <span class="font-semibold tracking-tight" style="color: var(--color-nx-text);">Nexus <span style="color: var(--color-nx-accent);">Asset</span></span>
+        </a>
+      </div>
+
+      <hr class="nx-divider mx-3" />
+
+      <!-- Nav -->
+      <nav class="flex-1 px-3 space-y-1 mt-2">
+        <a href="/" class={`nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-150 ${activeMenu === 'dashboard' ? 'active' : ''}`}>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
+        </a>
+        <a href="/ativos" class={`nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-150 ${activeMenu === 'ativos' ? 'active' : ''}`}>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18"/></svg>
+          Ativos
+        </a>
+        <a href="/manutencoes" class={`nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-150 ${activeMenu === 'manutencoes' ? 'active' : ''}`}>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Manutenções
+        </a>
+        <a href="/documentos" class={`nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-150 ${activeMenu === 'documentos' ? 'active' : ''}`}>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Documentos
+        </a>
+
+        <hr class="nx-divider" />
+
+        <a href="/ia" class={`nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-150 ${activeMenu === 'ia' ? 'active' : ''}`}>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/><circle cx="18" cy="5" r="3" fill="currentColor" style="color: var(--color-nx-accent)"/></svg>
+          Busca IA
+          <span class="ml-auto text-xs px-1.5 py-0.5 rounded font-semibold" style="background-color: var(--color-nx-accent); color: white; font-size: 0.6rem;">Beta</span>
+        </a>
+        <a href="/relatorios" class={`nav-item flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-150 ${activeMenu === 'relatorios' ? 'active' : ''}`}>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Relatórios
+        </a>
+      </nav>
+
+      <!-- User Footer -->
+      <div class="p-3 mt-auto">
+        <div class="nx-card flex items-center gap-3 p-3 cursor-pointer" style="background-color: var(--color-nx-surface-2);">
+          <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold" style="background-color: var(--color-nx-accent); color: white;">G</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-semibold truncate" style="color: var(--color-nx-text);">Generoso</p>
+            <p class="text-xs truncate" style="color: var(--color-nx-muted);">Enterprise</p>
+          </div>
+          <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color: var(--color-nx-muted);"><path d="M17 8l4 4-4 4M3 12h18"/></svg>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===================== MAIN AREA ===================== -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <!-- Topbar -->
+      <header class="flex-shrink-0 flex items-center justify-between px-4 md:px-6 py-3 border-b" style="background-color: var(--color-nx-surface); border-color: var(--color-nx-border);">
+        <div class="flex items-center gap-3">
+          <!-- Mobile Menu Toggle -->
+          <button class="md:hidden p-1 -ml-1 text-nx-muted hover:text-nx-text">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <div>
+            <h1 class="font-semibold text-base" style="color: var(--color-nx-text);">{title}</h1>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button class="btn-primary text-xs py-1.5 hidden sm:flex">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Novo Ativo
+          </button>
+          <!-- Notificações -->
+          <button class="relative w-8 h-8 rounded-lg flex items-center justify-center transition-colors" style="background-color: var(--color-nx-surface-2); color: var(--color-nx-muted);">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background-color: var(--color-nx-warn);"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <main class="flex-1 overflow-y-auto p-4 md:p-6 animate-fade-in">
+        <slot />
+      </main>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .nav-item {
+    color: var(--color-nx-muted);
+  }
+  .nav-item:hover {
+    color: var(--color-nx-text);
+    background-color: var(--color-nx-surface-2);
+  }
+  .nav-item.active {
+    color: var(--color-nx-accent-2);
+    background-color: color-mix(in srgb, var(--color-nx-accent) 12%, transparent);
+  }
+</style>

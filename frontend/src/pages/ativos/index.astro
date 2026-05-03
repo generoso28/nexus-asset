@@ -1,0 +1,132 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+
+// Busca dados reais da API
+const response = await fetch('http://localhost:5262/api/assets');
+const ativos = await response.json();
+---
+
+<DashboardLayout title="Ativos" activeMenu="ativos">
+  <div class="mb-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+    <div class="relative w-full sm:w-72">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color: var(--color-nx-muted);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Buscar por nome ou QR..." class="nx-input pl-9 w-full text-sm" />
+    </div>
+    <div class="flex gap-2 w-full sm:w-auto">
+      <button class="btn-ghost text-xs flex-1 sm:flex-none">Filtros</button>
+      <button id="open-modal-btn" class="btn-primary text-xs flex-1 sm:flex-none">+ Novo Ativo</button>
+    </div>
+  </div>
+
+  <!-- Modal Adicionar Ativo -->
+  <div id="asset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="nx-card w-full max-w-md animate-fade-in shadow-2xl">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-lg font-bold" style="color: var(--color-nx-text);">Cadastrar Novo Ativo</h2>
+        <button id="close-modal-btn" class="text-nx-muted hover:text-nx-text text-2xl">&times;</button>
+      </div>
+      <form id="add-asset-form" class="space-y-4">
+        <div>
+          <label class="text-xs font-medium block mb-1" style="color: var(--color-nx-muted);">Nome da Máquina</label>
+          <input type="text" name="nome" required class="nx-input" placeholder="Ex: Torno CNC" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-medium block mb-1" style="color: var(--color-nx-muted);">Modelo/Fabricante</label>
+            <input type="text" name="modelo" class="nx-input" placeholder="Ex: Siemens X1" />
+          </div>
+          <div>
+            <label class="text-xs font-medium block mb-1" style="color: var(--color-nx-muted);">Série</label>
+            <input type="text" name="numeroSerie" class="nx-input" placeholder="Ex: SN-990" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-medium block mb-1" style="color: var(--color-nx-muted);">Valor de Aquisição</label>
+          <input type="number" step="0.01" name="valorAquisicao" class="nx-input" placeholder="0.00" />
+        </div>
+        <div class="pt-4 flex gap-3">
+          <button type="button" id="cancel-btn" class="btn-ghost flex-1 text-xs">Cancelar</button>
+          <button type="submit" class="btn-primary flex-1 text-xs">Salvar Ativo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="nx-card overflow-hidden p-0">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm whitespace-nowrap">
+        <thead class="border-b" style="border-color: var(--color-nx-border); background-color: var(--color-nx-surface-2);">
+          <tr>
+            <th class="px-4 py-3 font-medium" style="color: var(--color-nx-muted);">Ativo</th>
+            <th class="px-4 py-3 font-medium" style="color: var(--color-nx-muted);">Código QR</th>
+            <th class="px-4 py-3 font-medium" style="color: var(--color-nx-muted);">Localização</th>
+            <th class="px-4 py-3 font-medium" style="color: var(--color-nx-muted);">Status</th>
+            <th class="px-4 py-3 font-medium text-right" style="color: var(--color-nx-muted);">Ações</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y" style="divide-color: var(--color-nx-border);">
+          {ativos.map((ativo: any) => (
+            <tr class="transition-colors hover:bg-opacity-50" style="background-color: transparent;" onmouseover="this.style.backgroundColor='var(--color-nx-surface-2)'" onmouseout="this.style.backgroundColor='transparent'">
+              <td class="px-4 py-3">
+                <p class="font-medium" style="color: var(--color-nx-text);">{ativo.nome}</p>
+                <p class="text-xs" style="color: var(--color-nx-muted);">{ativo.modelo}</p>
+              </td>
+              <td class="px-4 py-3 text-xs font-mono" style="color: var(--color-nx-muted);">{ativo.codigoQr}</td>
+              <td class="px-4 py-3 text-sm" style="color: var(--color-nx-text);">Linha Geral</td>
+              <td class="px-4 py-3">
+                {(ativo.status || 'ok').toLowerCase() === 'ok' && <span class="badge badge-ok">OK</span>}
+                {(ativo.status || 'ok').toLowerCase() === 'atencao' && <span class="badge badge-warn">Atenção</span>}
+                {(ativo.status || 'ok').toLowerCase() === 'critico' && <span class="badge badge-crit">Crítico</span>}
+              </td>
+              <td class="px-4 py-3 text-right">
+                <a href={`/ativos/${ativo.id}`} class="btn-ghost text-xs px-2 py-1">Gêmeo Digital →</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById('asset-modal');
+    const openBtn = document.getElementById('open-modal-btn');
+    const closeBtn = document.getElementById('close-modal-btn');
+    const cancelBtn = document.getElementById('cancel-btn');
+    const form = document.getElementById('add-asset-form');
+
+    const toggleModal = () => modal.classList.toggle('hidden');
+
+    openBtn?.addEventListener('click', toggleModal);
+    closeBtn?.addEventListener('click', toggleModal);
+    cancelBtn?.addEventListener('click', toggleModal);
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target as HTMLFormElement);
+      const data = Object.fromEntries(formData.entries());
+      
+      const tenantResp = await fetch('http://localhost:5262/api/tenants');
+      const tenants = await tenantResp.json();
+      
+      const payload = {
+        ...data,
+        valorAquisicao: parseFloat(data.valorAquisicao as string) || 0,
+        tenantId: tenants[0]?.id,
+        status: "OK"
+      };
+
+      const response = await fetch('http://localhost:5262/api/assets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (response.ok) {
+        window.location.reload();
+      } else {
+        alert('Erro ao salvar ativo');
+      }
+    });
+  </script>
+</DashboardLayout>

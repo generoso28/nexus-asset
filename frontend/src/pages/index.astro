@@ -1,0 +1,98 @@
+---
+import DashboardLayout from '../layouts/DashboardLayout.astro';
+---
+
+<DashboardLayout title="Dashboard" activeMenu="dashboard">
+  <!-- KPI Cards -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="nx-card">
+      <p class="text-xs font-medium mb-2" style="color: var(--color-nx-muted);">Disponibilidade</p>
+      <p class="text-2xl font-bold" style="color: var(--color-nx-ok);">97.4%</p>
+      <p class="text-xs mt-1" style="color: var(--color-nx-muted);">+0.3% vs. mês anterior</p>
+    </div>
+    <div class="nx-card">
+      <p class="text-xs font-medium mb-2" style="color: var(--color-nx-muted);">MTBF Médio</p>
+      <p class="text-2xl font-bold" style="color: var(--color-nx-text);">312h</p>
+      <p class="text-xs mt-1" style="color: var(--color-nx-muted);">Tempo médio entre falhas</p>
+    </div>
+    <div class="nx-card">
+      <p class="text-xs font-medium mb-2" style="color: var(--color-nx-muted);">MTTR Médio</p>
+      <p class="text-2xl font-bold" style="color: var(--color-nx-warn);">4.2h</p>
+      <p class="text-xs mt-1" style="color: var(--color-nx-muted);">Tempo médio de reparo</p>
+    </div>
+    <div class="nx-card">
+      <p class="text-xs font-medium mb-2" style="color: var(--color-nx-muted);">Custo do Mês</p>
+      <p class="text-2xl font-bold" style="color: var(--color-nx-text);">R$ 14.2k</p>
+      <p class="text-xs mt-1" style="color: var(--color-nx-muted);">Peças + Mão de obra</p>
+    </div>
+  </div>
+
+  <!-- Bottom Bento Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <!-- Ativos Recentes -->
+    <div class="nx-card lg:col-span-2">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-semibold" style="color: var(--color-nx-text);">Ativos Recentes</h2>
+        <a href="/ativos" class="text-xs font-medium" style="color: var(--color-nx-accent);">Ver todos →</a>
+      </div>
+      <div class="space-y-2">
+        <div class="flex items-center gap-3 px-3 py-2.5 rounded-lg" style="background-color: var(--color-nx-surface-2);">
+          <div class="w-8 h-8 rounded-md flex items-center justify-center text-xs font-bold" style="background-color: var(--color-nx-ok-dim); color: var(--color-nx-ok);">M</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium truncate" style="color: var(--color-nx-text);">Motor Trifásico 15CV</p>
+            <p class="text-xs" style="color: var(--color-nx-muted);">NX-F83A92 · Linha 3</p>
+          </div>
+          <span class="badge badge-ok">OK</span>
+        </div>
+        <div class="flex items-center gap-3 px-3 py-2.5 rounded-lg" style="background-color: var(--color-nx-surface-2);">
+          <div class="w-8 h-8 rounded-md flex items-center justify-center text-xs font-bold" style="background-color: var(--color-nx-warn-dim); color: var(--color-nx-warn);">C</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium truncate" style="color: var(--color-nx-text);">Compressor Industrial XPTO-300</p>
+            <p class="text-xs" style="color: var(--color-nx-muted);">NX-A2C31F · Sala de Ar</p>
+          </div>
+          <span class="badge badge-warn">Atenção</span>
+        </div>
+        <div class="flex items-center gap-3 px-3 py-2.5 rounded-lg" style="background-color: var(--color-nx-surface-2);">
+          <div class="w-8 h-8 rounded-md flex items-center justify-center text-xs font-bold" style="background-color: var(--color-nx-crit-dim); color: var(--color-nx-crit);">B</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium truncate" style="color: var(--color-nx-text);">Biorreator BR-500L</p>
+            <p class="text-xs" style="color: var(--color-nx-muted);">NX-D09E12 · Lab Biológico</p>
+          </div>
+          <span class="badge badge-crit">Crítico</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Próximas Manutenções -->
+    <div class="nx-card">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-semibold" style="color: var(--color-nx-text);">Próximas Manutenções</h2>
+      </div>
+      <div class="space-y-3">
+        <div class="flex flex-col gap-0.5">
+          <p class="text-xs font-medium" style="color: var(--color-nx-text);">Motor Trifásico 15CV</p>
+          <p class="text-xs" style="color: var(--color-nx-muted);">Preventiva · em 5 dias</p>
+          <div class="h-1 rounded-full mt-1" style="background-color: var(--color-nx-border);">
+            <div class="h-1 rounded-full w-4/5" style="background-color: var(--color-nx-ok);"></div>
+          </div>
+        </div>
+        <hr class="nx-divider" />
+        <div class="flex flex-col gap-0.5">
+          <p class="text-xs font-medium" style="color: var(--color-nx-text);">Compressor XPTO-300</p>
+          <p class="text-xs" style="color: var(--color-nx-warn);">Atenção · em 2 dias</p>
+          <div class="h-1 rounded-full mt-1" style="background-color: var(--color-nx-border);">
+            <div class="h-1 rounded-full w-2/12" style="background-color: var(--color-nx-warn);"></div>
+          </div>
+        </div>
+        <hr class="nx-divider" />
+        <div class="flex flex-col gap-0.5">
+          <p class="text-xs font-medium" style="color: var(--color-nx-text);">Biorreator BR-500L</p>
+          <p class="text-xs" style="color: var(--color-nx-crit);">Vencida há 1 dia</p>
+          <div class="h-1 rounded-full mt-1" style="background-color: var(--color-nx-border);">
+            <div class="h-1 rounded-full w-1" style="background-color: var(--color-nx-crit);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</DashboardLayout>

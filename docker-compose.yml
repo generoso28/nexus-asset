@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  db:
+    # Utilizando a imagem pgvector desde o início para suportar RAG na Fase 3
+    image: pgvector/pgvector:pg16
+    container_name: nexus_asset_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: nexus_asset_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  pgdata:
