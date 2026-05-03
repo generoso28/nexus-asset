@@ -1,38 +1,15 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 
-const { id } = Astro.params;
-
-// Busca dados reais do ativo específico
-const response = await fetch(`http://localhost:5262/api/assets/${id}`);
-const data = await response.json();
-
-// Busca Histórico e Documentos
-const maintResp = await fetch(`http://localhost:5262/api/maintenance/asset/${id}`);
-const maintenances = await maintResp.json();
-
-const docsResp = await fetch(`http://localhost:5262/api/documents/asset/${id}`);
-const documents = await docsResp.json();
-
-// Mapeamento para o objeto que o layout consome
-const ativo = {
-  id: data.id,
-  nome: data.nome,
-  qr: data.codigoQr,
-  status: (data.status || 'ok').toLowerCase(),
-  localizacao: data.modelo || 'N/A',
-  fabricante: 'Siemens',
-  dataCompra: new Date(data.dataCompra).toLocaleDateString('pt-BR'),
-  ultimaManutencao: maintenances.length > 0 
-    ? new Date(maintenances[0].dataEvento).toLocaleDateString('pt-BR') 
-    : 'Pendente',
-};
+// For static build, we generate a generic shell page
+// Data is loaded dynamically via client-side JS
+const id = Astro.params.id || 'unknown';
 ---
 
-<Layout title={`Gêmeo Digital: ${ativo.nome}`}>
+<Layout title="Gêmeo Digital | Nexus Asset">
   <!-- Mobile-first Topbar -->
   <header class="sticky top-0 z-10 flex items-center justify-between px-4 py-3 border-b backdrop-blur-md bg-opacity-80" style="background-color: var(--color-nx-surface); border-color: var(--color-nx-border);">
-    <a href="/ativos" class="p-2 -ml-2 rounded-lg hover:bg-opacity-80 transition-colors" style="color: var(--color-nx-muted); background-color: var(--color-nx-surface-2);">
+    <a id="back-link" href="/nexus-asset/ativos/" class="p-2 -ml-2 rounded-lg hover:bg-opacity-80 transition-colors" style="color: var(--color-nx-muted); background-color: var(--color-nx-surface-2);">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
     </a>
     <h1 class="font-semibold text-sm truncate px-2" style="color: var(--color-nx-text);">Gêmeo Digital</h1>
@@ -41,44 +18,48 @@ const ativo = {
     </button>
   </header>
 
-  <main class="p-4 max-w-2xl mx-auto pb-24 animate-fade-in">
+  <!-- Loading -->
+  <div id="page-loading" class="p-4 max-w-2xl mx-auto text-center py-20">
+    <div class="animate-pulse text-sm" style="color: var(--color-nx-muted);">Carregando ativo...</div>
+  </div>
+
+  <!-- Error -->
+  <div id="page-error" class="hidden p-4 max-w-2xl mx-auto text-center py-20">
+    <p class="text-sm mb-2" style="color: var(--color-nx-crit);">⚠️ Não foi possível carregar o ativo</p>
+    <p class="text-xs" style="color: var(--color-nx-muted);">Verifique se o backend está rodando</p>
+  </div>
+
+  <main id="page-content" class="hidden p-4 max-w-2xl mx-auto pb-24 animate-fade-in">
     <!-- Header Card -->
     <div class="nx-card mb-4 flex flex-col items-center text-center">
-      <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold mb-3 shadow-lg" 
-           style={ativo.status === 'ok' ? 'background-color: var(--color-nx-ok-dim); color: var(--color-nx-ok);' : 
-                  ativo.status === 'warn' ? 'background-color: var(--color-nx-warn-dim); color: var(--color-nx-warn);' : 
-                  'background-color: var(--color-nx-crit-dim); color: var(--color-nx-crit);'}>
-        {ativo.nome.charAt(0)}
-      </div>
-      <h2 class="text-xl font-bold mb-1" style="color: var(--color-nx-text);">{ativo.nome}</h2>
-      <p class="text-sm font-mono mb-3" style="color: var(--color-nx-muted);">{ativo.qr}</p>
-      
-      {ativo.status === 'ok' && <span class="badge badge-ok">Operacional</span>}
-      {ativo.status === 'warn' && <span class="badge badge-warn">Atenção Requerida</span>}
-      {ativo.status === 'crit' && <span class="badge badge-crit">Falha Crítica</span>}
+      <div id="asset-icon" class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold mb-3 shadow-lg" 
+           style="background-color: var(--color-nx-ok-dim); color: var(--color-nx-ok);">?</div>
+      <h2 id="asset-name" class="text-xl font-bold mb-1" style="color: var(--color-nx-text);">—</h2>
+      <p id="asset-qr" class="text-sm font-mono mb-3" style="color: var(--color-nx-muted);">—</p>
+      <span id="asset-status" class="badge badge-ok">Operacional</span>
     </div>
 
     <!-- Quick Info Bento -->
     <div class="grid grid-cols-2 gap-3 mb-4">
       <div class="nx-card p-3">
         <p class="text-xs mb-1" style="color: var(--color-nx-muted);">Localização</p>
-        <p class="text-sm font-medium" style="color: var(--color-nx-text);">{ativo.localizacao}</p>
+        <p id="info-location" class="text-sm font-medium" style="color: var(--color-nx-text);">—</p>
       </div>
       <div class="nx-card p-3">
         <p class="text-xs mb-1" style="color: var(--color-nx-muted);">Fabricante</p>
-        <p class="text-sm font-medium" style="color: var(--color-nx-text);">{ativo.fabricante}</p>
+        <p id="info-maker" class="text-sm font-medium" style="color: var(--color-nx-text);">Siemens</p>
       </div>
       <div class="nx-card p-3">
         <p class="text-xs mb-1" style="color: var(--color-nx-muted);">Instalação</p>
-        <p class="text-sm font-medium" style="color: var(--color-nx-text);">{ativo.dataCompra}</p>
+        <p id="info-date" class="text-sm font-medium" style="color: var(--color-nx-text);">—</p>
       </div>
       <div class="nx-card p-3">
         <p class="text-xs mb-1" style="color: var(--color-nx-muted);">Última Rev.</p>
-        <p class="text-sm font-medium" style="color: var(--color-nx-text);">{ativo.ultimaManutencao}</p>
+        <p id="info-lastmaint" class="text-sm font-medium" style="color: var(--color-nx-text);">Pendente</p>
       </div>
     </div>
 
-    <!-- AI Manual Search (The Killer Feature) -->
+    <!-- AI Manual Search -->
     <div class="nx-card mb-4" style="border-color: var(--color-nx-accent);">
       <div class="flex items-center gap-2 mb-3">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color: var(--color-nx-accent);"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/><circle cx="18" cy="5" r="3" fill="currentColor"/></svg>
@@ -87,11 +68,10 @@ const ativo = {
       <p class="text-xs mb-3" style="color: var(--color-nx-muted);">Faça uma pergunta sobre o funcionamento ou reparo deste equipamento.</p>
       <div class="flex gap-2">
         <input id="ask-input" type="text" placeholder="Ex: Qual o torque do parafuso A?" class="nx-input text-sm flex-1" />
-        <button id="ask-btn" data-asset-id={ativo.id} class="btn-primary px-3 transition-opacity">
+        <button id="ask-btn" class="btn-primary px-3 transition-opacity">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
         </button>
       </div>
-      <!-- Resposta da IA -->
       <div id="ask-result" class="hidden mt-4 pt-3 border-t text-sm leading-relaxed" style="border-color: var(--color-nx-border); color: var(--color-nx-text);">
         <div class="flex gap-2 items-start">
           <svg class="w-4 h-4 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color: var(--color-nx-accent);"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -106,33 +86,8 @@ const ativo = {
         <h3 class="text-sm font-semibold" style="color: var(--color-nx-text);">Documentação e Manuais</h3>
         <button id="open-upload-btn" class="text-[10px] font-bold py-1 px-2 rounded bg-opacity-20 hover:bg-opacity-30 transition-colors" style="background-color: var(--color-nx-accent); color: var(--color-nx-accent);">+ Adicionar</button>
       </div>
-      <div class="nx-card p-0 overflow-hidden">
-        {documents.length === 0 ? (
-          <div class="p-4 text-center text-xs" style="color: var(--color-nx-muted);">Nenhum manual cadastrado.</div>
-        ) : (
-          documents.map((doc: any) => (
-            <button 
-              onclick={`openPdfViewer('http://localhost:5262${doc.urlArmazenamento}', '${doc.titulo}')`}
-              class="w-full flex items-center justify-between p-4 border-b last:border-0 hover:bg-opacity-50 transition-colors text-left" 
-              style="border-color: var(--color-nx-border); hover:background-color: var(--color-nx-surface-2);"
-            >
-              <div class="flex items-center gap-3">
-                <div class="p-2 rounded-lg" style="background-color: var(--color-nx-surface-2); color: var(--color-nx-text);">
-                  {doc.tipo === 'PDF' ? (
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 21h10a2 2 0 0 0 2-2V9l-7-7H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg>
-                  ) : (
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                  )}
-                </div>
-                <div>
-                  <span class="text-sm font-medium block" style="color: var(--color-nx-text);">{doc.titulo}</span>
-                  <span class="text-[10px]" style="color: var(--color-nx-muted);">{doc.tipo} • Visualizar agora</span>
-                </div>
-              </div>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color: var(--color-nx-muted);"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
-          ))
-        )}
+      <div id="docs-list" class="nx-card p-0 overflow-hidden">
+        <div class="p-4 text-center text-xs" style="color: var(--color-nx-muted);">Carregando documentos...</div>
       </div>
     </div>
 
@@ -157,7 +112,7 @@ const ativo = {
           <button id="close-upload-btn" class="text-nx-muted hover:text-nx-text text-2xl">&times;</button>
         </div>
         <form id="upload-form" class="space-y-4">
-          <input type="hidden" name="assetId" value={ativo.id} />
+          <input type="hidden" name="assetId" id="upload-asset-id" value="" />
           <div>
             <label class="text-xs font-medium block mb-1" style="color: var(--color-nx-muted);">Título do Documento</label>
             <input type="text" name="titulo" required class="nx-input" placeholder="Ex: Manual de Operação V2" />
@@ -177,24 +132,8 @@ const ativo = {
     <!-- Maintenance History -->
     <div class="mb-6">
       <h3 class="text-sm font-semibold mb-3 px-1" style="color: var(--color-nx-text);">Histórico de Intervenções</h3>
-      <div class="space-y-3">
-        {maintenances.length === 0 ? (
-          <div class="nx-card text-center text-xs" style="color: var(--color-nx-muted);">Sem registros de manutenção.</div>
-        ) : (
-          maintenances.map((m: any) => (
-            <div class="nx-card p-3">
-              <div class="flex justify-between items-start mb-1">
-                <span class="text-xs font-bold" style="color: var(--color-nx-accent);">{m.tipo.toUpperCase()}</span>
-                <span class="text-xs" style="color: var(--color-nx-muted);">{new Date(m.dataEvento).toLocaleDateString('pt-BR')}</span>
-              </div>
-              <p class="text-sm" style="color: var(--color-nx-text);">{m.descricao}</p>
-              <div class="mt-2 pt-2 border-t flex justify-between text-[10px]" style="border-color: var(--color-nx-border); color: var(--color-nx-muted);">
-                <span>Custo: R$ {(m.custoPecas + m.custoMaoObra).toFixed(2)}</span>
-                <span>Downtime: {m.downtimeMinutos} min</span>
-              </div>
-            </div>
-          ))
-        )}
+      <div id="maint-list" class="space-y-3">
+        <div class="nx-card text-center text-xs" style="color: var(--color-nx-muted);">Carregando...</div>
       </div>
     </div>
 
@@ -214,7 +153,7 @@ const ativo = {
           <button id="close-maint-btn" class="text-nx-muted hover:text-nx-text text-2xl">&times;</button>
         </div>
         <form id="maint-form" class="space-y-4">
-          <input type="hidden" name="assetId" value={ativo.id} />
+          <input type="hidden" name="assetId" id="maint-asset-id" value="" />
           <div>
             <label class="text-xs font-medium block mb-1" style="color: var(--color-nx-muted);">Tipo de Manutenção</label>
             <select name="tipo" class="nx-input">
@@ -251,7 +190,114 @@ const ativo = {
   </main>
 
   <script>
-    // AI Assistant (RAG) Script
+    const API_URL = window.location.hostname === 'localhost'
+      ? 'http://localhost:5262'
+      : (localStorage.getItem('NEXUS_API_URL') || 'http://localhost:5262');
+
+    // Extract asset ID from URL path
+    const pathParts = window.location.pathname.split('/').filter(Boolean);
+    const assetId = pathParts[pathParts.length - 1];
+
+    async function loadAsset() {
+      const loading = document.getElementById('page-loading');
+      const error = document.getElementById('page-error');
+      const content = document.getElementById('page-content');
+
+      try {
+        const [assetResp, maintResp, docsResp] = await Promise.all([
+          fetch(`${API_URL}/api/assets/${assetId}`),
+          fetch(`${API_URL}/api/maintenance/asset/${assetId}`),
+          fetch(`${API_URL}/api/documents/asset/${assetId}`)
+        ]);
+
+        const data = await assetResp.json();
+        const maintenances = await maintResp.json();
+        const documents = await docsResp.json();
+
+        // Populate header
+        const icon = document.getElementById('asset-icon');
+        const name = document.getElementById('asset-name');
+        const qr = document.getElementById('asset-qr');
+        if (icon) icon.textContent = data.nome?.charAt(0) || '?';
+        if (name) name.textContent = data.nome || 'Ativo';
+        if (qr) qr.textContent = data.codigoQr || '';
+
+        // Populate info
+        const loc = document.getElementById('info-location');
+        const date = document.getElementById('info-date');
+        const lastMaint = document.getElementById('info-lastmaint');
+        if (loc) loc.textContent = data.modelo || 'N/A';
+        if (date) date.textContent = data.dataCompra ? new Date(data.dataCompra).toLocaleDateString('pt-BR') : '—';
+        if (lastMaint && maintenances.length > 0) {
+          lastMaint.textContent = new Date(maintenances[0].dataEvento).toLocaleDateString('pt-BR');
+        }
+
+        // Set asset IDs for forms
+        const uploadAssetId = document.getElementById('upload-asset-id') as HTMLInputElement;
+        const maintAssetId = document.getElementById('maint-asset-id') as HTMLInputElement;
+        if (uploadAssetId) uploadAssetId.value = assetId;
+        if (maintAssetId) maintAssetId.value = assetId;
+
+        // Populate documents
+        const docsList = document.getElementById('docs-list');
+        if (docsList) {
+          if (documents.length === 0) {
+            docsList.innerHTML = '<div class="p-4 text-center text-xs" style="color: var(--color-nx-muted);">Nenhum manual cadastrado.</div>';
+          } else {
+            docsList.innerHTML = documents.map((doc: any) => `
+              <button onclick="window.openPdfViewer('${API_URL}${doc.urlArmazenamento}', '${doc.titulo}')"
+                class="w-full flex items-center justify-between p-4 border-b last:border-0 hover:bg-opacity-50 transition-colors text-left" 
+                style="border-color: var(--color-nx-border);">
+                <div class="flex items-center gap-3">
+                  <div class="p-2 rounded-lg" style="background-color: var(--color-nx-surface-2); color: var(--color-nx-text);">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 21h10a2 2 0 0 0 2-2V9l-7-7H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  </div>
+                  <div>
+                    <span class="text-sm font-medium block" style="color: var(--color-nx-text);">${doc.titulo}</span>
+                    <span class="text-[10px]" style="color: var(--color-nx-muted);">${doc.tipo} • Visualizar agora</span>
+                  </div>
+                </div>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color: var(--color-nx-muted);"><path d="M9 18l6-6-6-6"/></svg>
+              </button>`).join('');
+          }
+        }
+
+        // Populate maintenances
+        const maintList = document.getElementById('maint-list');
+        if (maintList) {
+          if (maintenances.length === 0) {
+            maintList.innerHTML = '<div class="nx-card text-center text-xs" style="color: var(--color-nx-muted);">Sem registros de manutenção.</div>';
+          } else {
+            maintList.innerHTML = maintenances.map((m: any) => `
+              <div class="nx-card p-3">
+                <div class="flex justify-between items-start mb-1">
+                  <span class="text-xs font-bold" style="color: var(--color-nx-accent);">${m.tipo.toUpperCase()}</span>
+                  <span class="text-xs" style="color: var(--color-nx-muted);">${new Date(m.dataEvento).toLocaleDateString('pt-BR')}</span>
+                </div>
+                <p class="text-sm" style="color: var(--color-nx-text);">${m.descricao}</p>
+                <div class="mt-2 pt-2 border-t flex justify-between text-[10px]" style="border-color: var(--color-nx-border); color: var(--color-nx-muted);">
+                  <span>Custo: R$ ${(m.custoPecas + m.custoMaoObra).toFixed(2)}</span>
+                  <span>Downtime: ${m.downtimeMinutos} min</span>
+                </div>
+              </div>`).join('');
+          }
+        }
+
+        // Update page title
+        document.title = `Gêmeo Digital: ${data.nome} | Nexus Asset`;
+
+        // Show content
+        if (loading) loading.classList.add('hidden');
+        if (content) content.classList.remove('hidden');
+      } catch (err) {
+        if (loading) loading.classList.add('hidden');
+        if (error) error.classList.remove('hidden');
+      }
+    }
+
+    loadAsset();
+
+    // ===== AI Assistant =====
     const askBtn = document.getElementById('ask-btn');
     const askInput = document.getElementById('ask-input') as HTMLInputElement;
     const askResult = document.getElementById('ask-result');
@@ -259,16 +305,14 @@ const ativo = {
 
     askBtn?.addEventListener('click', async () => {
       const question = askInput?.value;
-      const assetId = askBtn.dataset.assetId;
-      if (!question || !askResult || !askResultText || !assetId) return;
+      if (!question || !askResult || !askResultText) return;
 
-      // Show loading
       askResult.classList.remove('hidden');
       askResultText.innerHTML = '<span class="animate-pulse" style="color: var(--color-nx-muted);">Consultando documentação...</span>';
       askBtn.classList.add('opacity-50', 'cursor-not-allowed');
 
       try {
-        const response = await fetch('http://localhost:5262/api/rag/ask', {
+        const response = await fetch(`${API_URL}/api/rag/ask`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ assetId, question })
@@ -276,11 +320,9 @@ const ativo = {
 
         if (response.ok) {
           const data = await response.json();
-          // Format basic markdown like list items
-          const formattedAnswer = data.answer.replace(/\n- /g, '<br/>• ').replace(/\n/g, '<br/>');
-          askResultText.innerHTML = formattedAnswer;
+          askResultText.innerHTML = data.answer.replace(/\n- /g, '<br/>• ').replace(/\n/g, '<br/>');
         } else {
-          askResultText.innerHTML = '<span style="color: var(--color-nx-crit);">Erro ao consultar manuais. Tente novamente.</span>';
+          askResultText.innerHTML = '<span style="color: var(--color-nx-crit);">Erro ao consultar manuais.</span>';
         }
       } catch (err) {
         askResultText.innerHTML = '<span style="color: var(--color-nx-crit);">Falha de comunicação com o servidor IA.</span>';
@@ -289,24 +331,22 @@ const ativo = {
       }
     });
 
-    // Maint Logic
-    const maintModal = document.getElementById('maint-modal');
-    const openMaintBtn = document.getElementById('open-maint-btn');
-    const closeMaintBtn = document.getElementById('close-maint-btn');
-    const cancelMaintBtn = document.getElementById('cancel-maint-btn');
-    const maintForm = document.getElementById('maint-form');
+    // ===== Modals =====
+    const toggleEl = (id: string) => document.getElementById(id)?.classList.toggle('hidden');
 
-    const toggleMaintModal = () => maintModal?.classList.toggle('hidden');
+    document.getElementById('open-maint-btn')?.addEventListener('click', () => toggleEl('maint-modal'));
+    document.getElementById('close-maint-btn')?.addEventListener('click', () => toggleEl('maint-modal'));
+    document.getElementById('cancel-maint-btn')?.addEventListener('click', () => toggleEl('maint-modal'));
+    document.getElementById('open-upload-btn')?.addEventListener('click', () => toggleEl('upload-modal'));
+    document.getElementById('close-upload-btn')?.addEventListener('click', () => toggleEl('upload-modal'));
+    document.getElementById('cancel-upload-btn')?.addEventListener('click', () => toggleEl('upload-modal'));
 
-    openMaintBtn?.addEventListener('click', toggleMaintModal);
-    closeMaintBtn?.addEventListener('click', toggleMaintModal);
-    cancelMaintBtn?.addEventListener('click', toggleMaintModal);
-
-    maintForm?.addEventListener('submit', async (e) => {
+    // ===== Maintenance Form =====
+    document.getElementById('maint-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const formData = new FormData(e.target as HTMLFormElement);
       const data = Object.fromEntries(formData.entries());
-      
+
       const payload = {
         ...data,
         custoPecas: parseFloat(data.custoPecas as string) || 0,
@@ -314,68 +354,48 @@ const ativo = {
         downtimeMinutos: parseInt(data.downtimeMinutos as string) || 0,
       };
 
-      const response = await fetch('http://localhost:5262/api/maintenance', {
+      const response = await fetch(`${API_URL}/api/maintenance`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
 
-      if (response.ok) {
-        window.location.reload();
-      } else {
-        alert('Erro ao registrar manutenção');
-      }
+      response.ok ? window.location.reload() : alert('Erro ao registrar manutenção');
     });
 
-    // Upload Script
-    const uploadModal = document.getElementById('upload-modal');
-    const openUploadBtn = document.getElementById('open-upload-btn');
-    const closeUploadBtn = document.getElementById('close-upload-btn');
-    const cancelUploadBtn = document.getElementById('cancel-upload-btn');
-    const uploadForm = document.getElementById('upload-form');
-
-    const toggleUploadModal = () => uploadModal?.classList.toggle('hidden');
-
-    openUploadBtn?.addEventListener('click', toggleUploadModal);
-    closeUploadBtn?.addEventListener('click', toggleUploadModal);
-    cancelUploadBtn?.addEventListener('click', toggleUploadModal);
-
-    uploadForm?.addEventListener('submit', async (e) => {
+    // ===== Upload Form =====
+    document.getElementById('upload-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const formData = new FormData(e.target as HTMLFormElement);
 
-      const response = await fetch('http://localhost:5262/api/documents/upload', {
+      const response = await fetch(`${API_URL}/api/documents/upload`, {
         method: 'POST',
         body: formData
       });
 
-      if (response.ok) {
-        window.location.reload();
-      } else {
-        alert('Erro ao fazer upload do manual');
-      }
+      response.ok ? window.location.reload() : alert('Erro ao fazer upload do manual');
     });
 
-    // PDF Viewer Script
-    const pdfModal = document.getElementById('pdf-viewer-modal');
-    const pdfFrame = document.getElementById('pdf-frame') as HTMLIFrameElement;
-    const pdfTitle = document.getElementById('pdf-viewer-title');
-    const closePdfBtn = document.getElementById('close-pdf-btn');
-
-    window.openPdfViewer = (url: string, title: string) => {
+    // ===== PDF Viewer =====
+    (window as any).openPdfViewer = (url: string, title: string) => {
+      const pdfFrame = document.getElementById('pdf-frame') as HTMLIFrameElement;
+      const pdfTitle = document.getElementById('pdf-viewer-title');
+      const pdfModal = document.getElementById('pdf-viewer-modal');
       if (pdfFrame && pdfTitle && pdfModal) {
         pdfFrame.src = url;
         pdfTitle.textContent = title;
         pdfModal.classList.remove('hidden');
-        document.body.style.overflow = 'hidden'; // Lock scroll
+        document.body.style.overflow = 'hidden';
       }
     };
 
-    closePdfBtn?.addEventListener('click', () => {
+    document.getElementById('close-pdf-btn')?.addEventListener('click', () => {
+      const pdfModal = document.getElementById('pdf-viewer-modal');
+      const pdfFrame = document.getElementById('pdf-frame') as HTMLIFrameElement;
       if (pdfModal && pdfFrame) {
         pdfModal.classList.add('hidden');
         pdfFrame.src = '';
-        document.body.style.overflow = ''; // Unlock scroll
+        document.body.style.overflow = '';
       }
     });
   </script>
